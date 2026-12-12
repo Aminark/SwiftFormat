@@ -46,6 +46,26 @@ final class WrapLoopBodiesTests: XCTestCase {
         testFormatting(for: input, output, rule: .wrapLoopBodies)
     }
 
+    func testDoNotWrapIfAfterRepeatWhile() {
+        let input = """
+        repeat {
+            fetch()
+        } while hasMore
+        if isReady { finish() }
+        """
+        testFormatting(for: input, rule: .wrapLoopBodies)
+    }
+
+    func testDoNotTreatPackExpansionAsLoop() {
+        let input = """
+        func log<each T>(_ values: repeat each T) {
+            repeat print(each values)
+            if isReady { finish() }
+        }
+        """
+        testFormatting(for: input, rule: .wrapLoopBodies)
+    }
+
     func testWrapRepeatWhileLoop() {
         let input = """
         repeat { print(foo) } while condition()
