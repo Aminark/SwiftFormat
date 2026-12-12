@@ -324,6 +324,34 @@ final class WrapClosureBodiesTests: XCTestCase {
         testFormatting(for: input, output, rule: .wrapClosureBodies, options: FormatOptions(wrapClosureBodies: ["map", "perform"]))
     }
 
+    func testOptionalReceiverInDottedCallee() {
+        let input = """
+        service?.run { start() }
+
+        other?.run { start() }
+        """
+        let output = """
+        service?.run {
+            start()
+        }
+
+        other?.run { start() }
+        """
+        testFormatting(for: input, output, rule: .wrapClosureBodies, options: FormatOptions(wrapClosureBodies: ["service.run"]))
+    }
+
+    func testOptionalFunctionCall() {
+        let input = """
+        perform? { start() }
+        """
+        let output = """
+        perform? {
+            start()
+        }
+        """
+        testFormatting(for: input, output, rule: .wrapClosureBodies, options: FormatOptions(wrapClosureBodies: ["perform"]))
+    }
+
     func testDottedSuffixWithGenerics() {
         let input = """
         Library.Service<Model>.run { start() }

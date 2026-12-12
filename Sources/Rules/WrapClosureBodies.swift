@@ -70,6 +70,10 @@ extension Formatter {
                   var receiver = self.index(of: .nonSpaceOrCommentOrLinebreak, before: dot)
             else { return false }
 
+            if tokens[receiver].isUnwrapOperator {
+                guard let base = self.index(of: .nonSpaceOrCommentOrLinebreak, before: receiver) else { return false }
+                receiver = base
+            }
             if tokens[receiver] == .endOfScope(">") {
                 guard let start = startOfScope(at: receiver),
                       let identifier = self.index(of: .nonSpaceOrCommentOrLinebreak, before: start)
@@ -90,6 +94,10 @@ extension Formatter {
             guard let end = endOfScope(at: scope),
                   let next = self.index(of: .nonSpaceOrCommentOrLinebreak, after: end)
             else { return nil }
+            scope = next
+        }
+        if tokens[scope].isUnwrapOperator {
+            guard let next = self.index(of: .nonSpaceOrCommentOrLinebreak, after: scope) else { return nil }
             scope = next
         }
         switch tokens[scope] {
